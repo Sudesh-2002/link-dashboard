@@ -1,0 +1,78 @@
+<div class="mx-auto max-w-4xl">
+  <h2 class="mb-6 text-2xl font-semibold">Links</h2>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    class="mb-6 flex flex-wrap items-start gap-3 rounded-lg border border-slate-200 bg-white p-4"
+  >
+    <div class="flex-1 min-w-64">
+      <input
+        formControlName="url"
+        type="url"
+        placeholder="https://example.com/long-url"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+      />
+      @if (form.controls.url.touched && form.controls.url.invalid) {
+        <p class="mt-1 text-xs text-red-600">Enter a valid http(s) URL.</p>
+      }
+    </div>
+
+    <input
+      formControlName="customCode"
+      placeholder="Custom code (optional)"
+      class="w-48 rounded-md border border-slate-300 px-3 py-2 text-sm"
+    />
+
+    <button
+      type="submit"
+      [disabled]="form.invalid || saving()"
+      class="rounded-md bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50"
+    >
+      {{ saving() ? 'Creating...' : 'Shorten' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="text-slate-500">Loading links...</p>
+  } @else {
+    <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-600">
+          <tr>
+            <th class="px-4 py-3">Code</th>
+            <th class="px-4 py-3">Original URL</th>
+            <th class="px-4 py-3">Clicks</th>
+            <th class="px-4 py-3">Created</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (link of links(); track link.id) {
+            <tr class="border-b border-slate-100 last:border-0">
+              <td class="px-4 py-3 font-mono">{{ link.code }}</td>
+              <td class="max-w-xs truncate px-4 py-3">{{ link.originalUrl }}</td>
+              <td class="px-4 py-3">{{ link.clicks ?? 0 }}</td>
+              <td class="px-4 py-3">{{ link.createdAt | date: 'medium' }}</td>
+              <td class="px-4 py-3 text-right">
+                <button (click)="remove(link)" class="text-red-600 hover:underline">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                No links yet. Create your first one above.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
