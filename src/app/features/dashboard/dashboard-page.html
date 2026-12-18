@@ -1,0 +1,84 @@
+<div class="mx-auto max-w-5xl">
+  <h2 class="mb-6 text-2xl font-semibold">Dashboard</h2>
+
+  @if (error()) {
+    <p class="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ error() }}</p>
+  }
+
+  @if (loadingLinks()) {
+    <p class="text-slate-500">Loading...</p>
+  } @else if (links().length === 0) {
+    <p class="text-slate-500">No links yet. Create one on the Links page to see analytics.</p>
+  } @else {
+    <div class="mb-6 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-lg border border-slate-200 bg-white p-4">
+        <p class="text-sm text-slate-500">Total links</p>
+        <p class="text-3xl font-semibold">{{ totalLinks() }}</p>
+      </div>
+      <div class="rounded-lg border border-slate-200 bg-white p-4">
+        <p class="text-sm text-slate-500">Total clicks</p>
+        <p class="text-3xl font-semibold">{{ totalClicks() }}</p>
+      </div>
+      <div class="rounded-lg border border-slate-200 bg-white p-4">
+        <p class="text-sm text-slate-500">Top link</p>
+        <p class="truncate font-mono text-lg font-semibold">{{ topLink()?.code }}</p>
+        <p class="text-sm text-slate-500">{{ topLink()?.clicks ?? 0 }} clicks</p>
+      </div>
+    </div>
+
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <select
+        (change)="onSelect($any($event.target).value)"
+        class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+      >
+        @for (link of links(); track link.id) {
+          <option [value]="link.id" [selected]="link.id === selectedId()">
+            {{ link.code }} — {{ link.originalUrl }}
+          </option>
+        }
+      </select>
+
+      <div class="flex gap-1">
+        @for (d of dayOptions; track d) {
+          <button
+            (click)="onDays(d)"
+            class="rounded-md border px-3 py-2 text-sm"
+            [class.bg-slate-900]="days() === d"
+            [class.text-white]="days() === d"
+            [class.border-slate-300]="days() !== d"
+          >
+            {{ d }}d
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loadingStats()) {
+      <p class="text-slate-500">Loading analytics...</p>
+    } @else if (stats(); as s) {
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
+          <h3 class="mb-3 text-sm font-medium text-slate-600">
+            Clicks per day ({{ s.totalClicks }} total)
+          </h3>
+          <app-chart-canvas type="line" [labels]="daily().labels" [data]="daily().data" />
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-white p-4">
+          <h3 class="mb-3 text-sm font-medium text-slate-600">Devices</h3>
+          <app-chart-canvas type="doughnut" [labels]="devices().labels" [data]="devices().data" />
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-white p-4">
+          <h3 class="mb-3 text-sm font-medium text-slate-600">Countries</h3>
+          <app-chart-canvas type="bar" [labels]="countries().labels" [data]="countries().data" />
+        </div>
+
+        <div class="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
+          <h3 class="mb-3 text-sm font-medium text-slate-600">Top referrers</h3>
+          <app-chart-canvas type="bar" [labels]="referrers().labels" [data]="referrers().data" />
+        </div>
+      </div>
+    }
+  }
+</div>
