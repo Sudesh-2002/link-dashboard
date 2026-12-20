@@ -1,7 +1,9 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { ApiKeyStore } from '../auth/api-key.store';
 
 export const apiKeyInterceptor: HttpInterceptorFn = (req, next) => {
-  const key = localStorage.getItem('apiKey');
+  const key = inject(ApiKeyStore).key();
 
   if (!key || !req.url.startsWith('/api')) {
     return next(req);
