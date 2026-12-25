@@ -15,3 +15,12 @@ export interface LinkAnalytics {
   devices: Breakdown[];
   referrers: Breakdown[];
 }
+
+export interface ClickEvent {
+  linkId: string;
+  code: string;
+  at: string;
+  country?: string;
+  device?: string;
+  referrer?: string;
+}
