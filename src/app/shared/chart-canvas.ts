@@ -36,6 +36,7 @@ export class ChartCanvas implements OnDestroy {
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           plugins: { legend: { display: type === 'doughnut' } },
         },
       });
